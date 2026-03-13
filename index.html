@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyPrompt — Smarter Prompts for Smarter Students</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0f;
+    --cream: #f5f0e8;
+    --gold: #c8a84b;
+    --gold-light: #e8d080;
+    --rust: #c44b2b;
+    --sage: #4a6b5a;
+    --muted: #6b6560;
+    --card-bg: #ffffff;
+    --border: rgba(0,0,0,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Syne', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* GRAIN OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 48px;
+    background: rgba(245, 240, 232, 0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    color: var(--ink);
+  }
+
+  .nav-logo span { color: var(--gold); }
+
+  .nav-links {
+    display: flex;
+    gap: 36px;
+    list-style: none;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--ink); }
+
+  .nav-cta {
+    background: var(--ink);
+    color: var(--cream) !important;
+    padding: 10px 22px;
+    border-radius: 2px;
+    font-size: 12px !important;
+    letter-spacing: 0.12em !important;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 120px 48px 80px;
+    gap: 64px;
+    position: relative;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(135deg, #f0e8d4 0%, #e8ddc8 100%);
+    z-index: -1;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 24px;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    width: 24px;
+    height: 1px;
+    background: var(--rust);
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(44px, 5.5vw, 72px);
+    font-weight: 900;
+    line-height: 1.08;
+    letter-spacing: -2px;
+    margin-bottom: 28px;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero-sub {
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--muted);
+    max-width: 440px;
+    margin-bottom: 44px;
+    font-weight: 400;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 16px 36px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.2s;
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold);
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    z-index: -1;
+  }
+
+  .btn-primary:hover { color: var(--ink); }
+  .btn-primary:hover::after { transform: translateX(0); }
+
+  .btn-ghost {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    letter-spacing: 0.04em;
+    transition: color 0.2s;
+  }
+  .btn-ghost:hover { color: var(--ink); }
+  .btn-ghost::after { content: '→'; }
+
+  .hero-stats {
+    display: flex;
+    gap: 40px;
+    margin-top: 60px;
+  }
+
+  .stat-item {}
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* HERO RIGHT - PROMPT CARD MOCKUP */
+  .hero-visual {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .prompt-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 24px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+    animation: floatIn 0.6s ease both;
+    position: relative;
+  }
+
+  .prompt-card:nth-child(1) { animation-delay: 0.1s; margin-left: 0; }
+  .prompt-card:nth-child(2) { animation-delay: 0.3s; margin-left: 32px; }
+  .prompt-card:nth-child(3) { animation-delay: 0.5s; margin-left: 16px; }
+
+  @keyframes floatIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-subject {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 500;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .card-subject::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+  }
+
+  .card-prompt {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--ink);
+    line-height: 1.5;
+    font-style: italic;
+  }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .card-author {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .card-price {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--sage);
+    background: rgba(74,107,90,0.08);
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  .card-locked {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    font-size: 14px;
+    opacity: 0.4;
+  }
+
+  /* TICKER */
+  .ticker {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 14px 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .ticker-inner {
+    display: inline-flex;
+    animation: ticker 20s linear infinite;
+    gap: 0;
+  }
+
+  .ticker-item {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    padding: 0 48px;
+    color: rgba(245,240,232,0.7);
+  }
+
+  .ticker-item span { color: var(--gold); }
+
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* HOW IT WORKS */
+  .section {
+    padding: 100px 48px;
+  }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--rust);
+    max-width: 48px;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 900;
+    letter-spacing: -1.5px;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+
+  .section-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.8;
+    max-width: 520px;
+    margin-bottom: 64px;
+  }
+
+  /* HOW IT WORKS STEPS */
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    background: var(--ink);
+    border: 2px solid var(--ink);
+  }
+
+  .step {
+    background: var(--cream);
+    padding: 48px 40px;
+    position: relative;
+  }
+
+  .step-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 80px;
+    font-weight: 900;
+    color: rgba(0,0,0,0.06);
+    line-height: 1;
+    position: absolute;
+    top: 20px;
+    right: 24px;
+  }
+
+  .step-icon {
+    font-size: 32px;
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .step-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    letter-spacing: -0.3px;
+  }
+
+  .step-desc {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* SUBJECTS */
+  .subjects-section {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 100px 48px;
+  }
+
+  .subjects-section .section-label { color: var(--gold); }
+  .subjects-section .section-label::after { background: var(--gold); }
+  .subjects-section .section-title { color: var(--cream); }
+  .subjects-section .section-sub { color: rgba(245,240,232,0.55); }
+
+  .subjects-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+
+  .subject-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 28px 24px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .subject-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--gold), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .subject-card:hover { border-color: var(--gold); transform: translateY(-4px); }
+  .subject-card:hover::before { opacity: 0.05; }
+
+  .subject-emoji { font-size: 28px; margin-bottom: 12px; display: block; }
+
+  .subject-name {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--cream);
+  }
+
+  .subject-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: rgba(245,240,232,0.4);
+    letter-spacing: 0.08em;
+  }
+
+  .subject-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 20px;
+  }
+
+  .badge-new { background: rgba(200, 168, 75, 0.2); color: var(--gold); }
+  .badge-hot { background: rgba(196, 75, 43, 0.2); color: #e07060; }
+  .badge-free { background: rgba(74, 107, 90, 0.2); color: #6dab8a; }
+
+  /* PRICING */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .pricing-card {
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    padding: 40px 32px;
+    background: white;
+    position: relative;
+    transition: all 0.3s;
+  }
+
+  .pricing-card:hover { transform: translateY(-6px); box-shadow: 0 20px 60px rgba(0,0,0,0.08); }
+
+  .pricing-card.featured {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--cream);
+  }
+
+  .pricing-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+
+  .pricing-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 900;
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+
+  .pricing-desc {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 28px;
+    line-height: 1.6;
+  }
+
+  .pricing-card.featured .pricing-desc { color: rgba(245,240,232,0.5); }
+
+  .pricing-price {
+    font-family: 'Playfair Display', serif;
+    font-size: 52px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -2px;
+    margin-bottom: 4px;
+  }
+
+  .pricing-period {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 32px;
+  }
+
+  .pricing-card.featured .pricing-period { color: rgba(245,240,232,0.4); }
+
+  .pricing-features {
+    list-style: none;
+    margin-bottom: 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .pricing-features li {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    line-height: 1.4;
+  }
+
+  .pricing-card.featured .pricing-features li { color: rgba(245,240,232,0.65); }
+
+  .pricing-features li::before {
+    content: '✓';
+    color: var(--sage);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .pricing-card.featured .pricing-features li::before { color: var(--gold); }
+
+  .btn-pricing {
+    width: 100%;
+    padding: 15px;
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: 2px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    border-radius: 2px;
+    transition: all 0.25s;
+  }
+
+  .btn-pricing:hover { background: var(--ink); color: var(--cream); }
+
+  .pricing-card.featured .btn-pricing {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--ink);
+  }
+
+  .pricing-card.featured .btn-pricing:hover { background: var(--gold-light); }
+
+  .featured-badge {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--gold);
+    color: var(--ink);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 5px 16px;
+    border-radius: 20px;
+  }
+
+  /* CREATOR SECTION */
+  .creator-section {
+    background: #f0ebe0;
+    padding: 100px 48px;
+  }
+
+  .creator-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .creator-visual {
+    background: var(--ink);
+    border-radius: 8px;
+    padding: 40px;
+    color: var(--cream);
+  }
+
+  .earnings-header {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.4);
+    margin-bottom: 8px;
+  }
+
+  .earnings-amount {
+    font-family: 'Playfair Display', serif;
+    font-size: 56px;
+    font-weight: 900;
+    color: var(--gold);
+    letter-spacing: -2px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .earnings-period {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: rgba(245,240,232,0.4);
+    margin-bottom: 32px;
+  }
+
+  .earnings-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding-top: 24px;
+  }
+
+  .breakdown-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .breakdown-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: rgba(245,240,232,0.5);
+  }
+
+  .breakdown-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--cream);
+  }
+
+  .breakdown-bar {
+    height: 2px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 1px;
+    margin-top: 4px;
+    position: relative;
+  }
+
+  .breakdown-fill {
+    position: absolute;
+    left: 0; top: 0; height: 100%;
+    background: var(--gold);
+    border-radius: 1px;
+  }
+
+  /* TESTIMONIALS */
+  .testimonials {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 64px;
+  }
+
+  .testimonial {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 28px;
+  }
+
+  .testimonial-quote {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-style: italic;
+    line-height: 1.6;
+    color: var(--ink);
+    margin-bottom: 20px;
+  }
+
+  .testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .author-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .author-name {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+
+  .author-detail {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  /* CTA */
+  .cta-section {
+    background: var(--ink);
+    color: var(--cream);
+    text-align: center;
+    padding: 120px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-section::before {
+    content: '"';
+    font-family: 'Playfair Display', serif;
+    font-size: 400px;
+    font-weight: 900;
+    color: rgba(200, 168, 75, 0.04);
+    position: absolute;
+    top: -80px;
+    left: 50%;
+    transform: translateX(-50%);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .cta-section .section-title { color: var(--cream); text-align: center; }
+  .cta-section .section-label { justify-content: center; color: var(--gold); }
+  .cta-section .section-label::after { display: none; }
+
+  .cta-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: rgba(245,240,232,0.5);
+    line-height: 1.8;
+    max-width: 480px;
+    margin: 0 auto 48px;
+  }
+
+  .cta-actions {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .btn-light {
+    background: var(--cream);
+    color: var(--ink);
+    padding: 16px 40px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+
+  .btn-light:hover { background: var(--gold); }
+
+  .btn-outline-light {
+    background: transparent;
+    color: var(--cream);
+    padding: 16px 40px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: 2px solid rgba(245,240,232,0.3);
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+
+  .btn-outline-light:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* FOOTER */
+  footer {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 40px 48px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 900;
+  }
+
+  .footer-logo span { color: var(--gold); }
+
+  .footer-copy {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: rgba(245,240,232,0.3);
+    letter-spacing: 0.06em;
+  }
+
+  /* ANIMATIONS */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.7s ease;
+  }
+  .fade-up.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; padding: 100px 24px 60px; }
+    .hero::after { display: none; }
+    .hero-visual { display: none; }
+    .section { padding: 72px 24px; }
+    .steps-grid { grid-template-columns: 1fr; }
+    .subjects-grid { grid-template-columns: repeat(2, 1fr); }
+    .pricing-grid { grid-template-columns: 1fr; }
+    .creator-grid { grid-template-columns: 1fr; }
+    .testimonials { grid-template-columns: 1fr; }
+    .subjects-section { padding: 72px 24px; }
+    .creator-section { padding: 72px 24px; }
+    footer { flex-direction: column; gap: 16px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Study<span>Prompt</span></div>
+  <ul class="nav-links">
+    <li><a href="#subjects">Subjects</a></li>
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#creators">For Creators</a></li>
+    <li><a href="#" class="nav-cta">Get Started Free</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">The Prompt Library for Serious Students</div>
+    <h1 class="hero-title">
+      Study smarter.<br>
+      Prompt <em>better.</em><br>
+      Score higher.
+    </h1>
+    <p class="hero-sub">
+      Just as great writers once read widely to write better — today's top students learn to prompt precisely. Access curated AI prompts for IELTS, Economics, Maths, Physics, and more.
+    </p>
+    <div class="hero-actions">
+      <a href="#pricing" class="btn-primary">Start Free Trial</a>
+      <a href="#how" class="btn-ghost">See how it works</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">2,400+</div>
+        <div class="stat-label">Expert Prompts</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">18</div>
+        <div class="stat-label">Subjects</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">94%</div>
+        <div class="stat-label">Score Improvement</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="prompt-card">
+      <div class="card-subject">IELTS Writing — Task 2</div>
+      <div class="card-prompt">"Act as an IELTS examiner. Evaluate my essay against Band 9 criteria and give structured feedback on coherence, lexical resource, and task achievement..."</div>
+      <div class="card-meta">
+        <span class="card-author">by @drharris_ielts</span>
+        <span class="card-price">+£0.40 earned</span>
+      </div>
+    </div>
+    <div class="prompt-card">
+      <div class="card-subject">Econometrics — OLS Regression</div>
+      <div class="card-prompt">"You are an econometrics tutor. Walk me through the Gauss-Markov assumptions step by step with real-world examples, then test my understanding..."</div>
+      <div class="card-meta">
+        <span class="card-author">by @prof_econ_uk</span>
+        <span class="card-price">+£0.85 earned</span>
+      </div>
+      <div class="card-locked">🔒</div>
+    </div>
+    <div class="prompt-card">
+      <div class="card-subject">A-Level Physics — Quantum</div>
+      <div class="card-prompt">"Explain wave-particle duality using the double-slit experiment as if I'm 17. Use analogies I'll remember in an exam under pressure..."</div>
+      <div class="card-meta">
+        <span class="card-author">by @quantumtutorly</span>
+        <span class="card-price">+£1.20 earned</span>
+      </div>
+      <div class="card-locked">🔒</div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <span class="ticker-item">IELTS Band 9 Prompts <span>✦</span></span>
+    <span class="ticker-item">A-Level Maths <span>✦</span></span>
+    <span class="ticker-item">Econometrics <span>✦</span></span>
+    <span class="ticker-item">Microeconomics <span>✦</span></span>
+    <span class="ticker-item">IELTS Speaking <span>✦</span></span>
+    <span class="ticker-item">Macroeconomics <span>✦</span></span>
+    <span class="ticker-item">Physics A-Level <span>✦</span></span>
+    <span class="ticker-item">Game Theory <span>✦</span></span>
+    <span class="ticker-item">Calculus <span>✦</span></span>
+    <span class="ticker-item">Statistics <span>✦</span></span>
+    <span class="ticker-item">IELTS Band 9 Prompts <span>✦</span></span>
+    <span class="ticker-item">A-Level Maths <span>✦</span></span>
+    <span class="ticker-item">Econometrics <span>✦</span></span>
+    <span class="ticker-item">Microeconomics <span>✦</span></span>
+    <span class="ticker-item">IELTS Speaking <span>✦</span></span>
+    <span class="ticker-item">Macroeconomics <span>✦</span></span>
+    <span class="ticker-item">Physics A-Level <span>✦</span></span>
+    <span class="ticker-item">Game Theory <span>✦</span></span>
+    <span class="ticker-item">Calculus <span>✦</span></span>
+    <span class="ticker-item">Statistics <span>✦</span></span>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how">
+  <div class="section-label">How it works</div>
+  <h2 class="section-title">From confused to confident<br>in three steps.</h2>
+  <p class="section-sub">Like reading great essays made you a better writer — using great prompts makes you a better thinker. Access the exact prompts top students use.</p>
+
+  <div class="steps-grid fade-up">
+    <div class="step">
+      <div class="step-num">01</div>
+      <span class="step-icon">🎯</span>
+      <div class="step-title">Choose your subject & goal</div>
+      <div class="step-desc">Pick from IELTS, Economics, Maths, Physics, A-Levels and more. Filter by exam type, difficulty, or learning objective.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <span class="step-icon">📋</span>
+      <div class="step-title">Copy the expert prompt</div>
+      <div class="step-desc">Each prompt is crafted by subject experts and students who've scored top marks. One click to copy into ChatGPT, Claude, or any AI.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <span class="step-icon">📈</span>
+      <div class="step-title">Learn, iterate, and improve</div>
+      <div class="step-desc">Prompts are rated and updated monthly. Premium subscribers get push notifications when better versions drop for their subjects.</div>
+    </div>
+  </div>
+</section>
+
+<!-- SUBJECTS -->
+<section class="subjects-section" id="subjects">
+  <div class="section-label">Browse by subject</div>
+  <h2 class="section-title">Every subject.<br>Every exam.</h2>
+  <p class="section-sub">Curated prompt libraries for the subjects that matter most at university and sixth form level. New subjects added monthly.</p>
+
+  <div class="subjects-grid fade-up">
+    <div class="subject-card">
+      <span class="subject-badge badge-hot">🔥 Hot</span>
+      <span class="subject-emoji">📝</span>
+      <div class="subject-name">IELTS</div>
+      <div class="subject-count">340 prompts · Writing, Speaking, Reading</div>
+    </div>
+    <div class="subject-card">
+      <span class="subject-badge badge-new">✨ New</span>
+      <span class="subject-emoji">📊</span>
+      <div class="subject-name">Econometrics</div>
+      <div class="subject-count">180 prompts · OLS, IV, Time Series</div>
+    </div>
+    <div class="subject-card">
+      <span class="subject-emoji">💹</span>
+      <div class="subject-name">Economics</div>
+      <div class="subject-count">290 prompts · Micro, Macro, Game Theory</div>
+    </div>
+    <div class="subject-card">
+      <span class="subject-emoji">🔢</span>
+      <div class="subject-name">Mathematics</div>
+      <div class="subject-count">420 prompts · Calculus, Stats, Proofs</div>
+    </div>
+    <div class="subject-card">
+      <span class="subject-badge badge-new">✨ New</span>
+      <span class="subject-emoji">⚛️</span>
+      <div class="subject-name">Physics</div>
+      <div class="subject-count">215 prompts · Mechanics, Quantum, Waves</div>
+    </div>
+    <div class="subject-card">
+      <span class="subject-emoji">🧪</span>
+      <div class="subject-name">Chemistry</div>
+      <div class="subject-count">178 prompts · Organic, Physical, Inorganic</div>
+    </div>
+    <div class="subject-card">
+      <span class="subject-badge badge-free">Free</span>
+      <span class="subject-emoji">📚</span>
+      <div class="subject-name">A-Level Prep</div>
+      <div class="subject-count">95 prompts · All A-Level subjects</div>
+    </div>
+    <div class="subject-card">
+      <span class="subject-emoji">🧠</span>
+      <div class="subject-name">Statistics</div>
+      <div class="subject-count">160 prompts · Hypothesis, Regression, Bayes</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section" id="pricing">
+  <div class="section-label">Simple pricing</div>
+  <h2 class="section-title">Start free.<br>Go further when ready.</h2>
+  <p class="section-sub">Try 10 prompts free, no card needed. Upgrade when you're ready for unlimited access and creator earnings.</p>
+
+  <div class="pricing-grid fade-up">
+    <div class="pricing-card">
+      <div class="pricing-label">For curious students</div>
+      <div class="pricing-name">Free</div>
+      <div class="pricing-desc">Get a taste of what expert prompts can do for your studies.</div>
+      <div class="pricing-price">£0</div>
+      <div class="pricing-period">forever, no card needed</div>
+      <ul class="pricing-features">
+        <li>10 prompt uses per month</li>
+        <li>Access to free subject tier</li>
+        <li>Community ratings</li>
+        <li>Basic prompt search</li>
+      </ul>
+      <button class="btn-pricing">Get Started Free</button>
+    </div>
+
+    <div class="pricing-card featured">
+      <div class="featured-badge">Most Popular</div>
+      <div class="pricing-label">For serious students</div>
+      <div class="pricing-name">Scholar</div>
+      <div class="pricing-desc">Unlimited prompts for your subjects, updated monthly.</div>
+      <div class="pricing-price">£9</div>
+      <div class="pricing-period">per month, cancel anytime</div>
+      <ul class="pricing-features">
+        <li>Unlimited prompt access</li>
+        <li>All 18 subjects unlocked</li>
+        <li>Monthly prompt updates</li>
+        <li>Push notifications for new prompts</li>
+        <li>Prompt version history</li>
+        <li>Priority support</li>
+      </ul>
+      <button class="btn-pricing">Start 7-Day Free Trial</button>
+    </div>
+
+    <div class="pricing-card">
+      <div class="pricing-label">For prompt creators</div>
+      <div class="pricing-name">Creator</div>
+      <div class="pricing-desc">Publish prompts, build an audience, earn every time yours is used.</div>
+      <div class="pricing-price">£19</div>
+      <div class="pricing-period">per month + revenue share</div>
+      <ul class="pricing-features">
+        <li>Everything in Scholar</li>
+        <li>Publish unlimited prompts</li>
+        <li>70% revenue share on usage</li>
+        <li>Creator analytics dashboard</li>
+        <li>Early access to new subjects</li>
+        <li>Creator badge & profile</li>
+      </ul>
+      <button class="btn-pricing">Become a Creator</button>
+    </div>
+  </div>
+</section>
+
+<!-- CREATOR SECTION -->
+<section class="creator-section" id="creators">
+  <div class="creator-grid">
+    <div>
+      <div class="section-label">For educators & students</div>
+      <h2 class="section-title">Write prompts.<br>Get paid.</h2>
+      <p class="section-sub" style="margin-bottom: 32px;">
+        If you're a tutor, PhD student, or someone who's cracked the code on a difficult subject — your prompt knowledge is valuable. Publish once, earn every time someone uses it.
+      </p>
+      <p class="section-sub" style="margin-bottom: 40px;">
+        It's the same logic as how great writers once read widely to write better essays. Now, great students learn to <em>prompt precisely</em> — and the best prompters share that knowledge for income.
+      </p>
+      <a href="#" class="btn-primary">Apply to Create →</a>
+    </div>
+    <div class="creator-visual">
+      <div class="earnings-header">Creator earnings dashboard</div>
+      <div class="earnings-amount">£847</div>
+      <div class="earnings-period">earned this month · 23 published prompts</div>
+      <div class="earnings-breakdown">
+        <div>
+          <div class="breakdown-item">
+            <span class="breakdown-label">IELTS Writing Bundle</span>
+            <span class="breakdown-val">£312</span>
+          </div>
+          <div class="breakdown-bar"><div class="breakdown-fill" style="width:75%"></div></div>
+        </div>
+        <div>
+          <div class="breakdown-item">
+            <span class="breakdown-label">Econometrics Pack</span>
+            <span class="breakdown-val">£228</span>
+          </div>
+          <div class="breakdown-bar"><div class="breakdown-fill" style="width:52%"></div></div>
+        </div>
+        <div>
+          <div class="breakdown-item">
+            <span class="breakdown-label">Macro Exam Prep</span>
+            <span class="breakdown-val">£184</span>
+          </div>
+          <div class="breakdown-bar"><div class="breakdown-fill" style="width:42%"></div></div>
+        </div>
+        <div>
+          <div class="breakdown-item">
+            <span class="breakdown-label">A-Level Physics</span>
+            <span class="breakdown-val">£123</span>
+          </div>
+          <div class="breakdown-bar"><div class="breakdown-fill" style="width:28%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="testimonials fade-up">
+    <div class="testimonial">
+      <div class="testimonial-quote">"I went from Band 6.5 to Band 8 in IELTS Writing using one prompt set. I spent three months trying to figure this out alone."</div>
+      <div class="testimonial-author">
+        <div class="author-avatar" style="background:#f0e8d4;">🧑‍🎓</div>
+        <div>
+          <div class="author-name">Amir K.</div>
+          <div class="author-detail">LSE Postgraduate · IELTS 8.0</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial">
+      <div class="testimonial-quote">"As a PhD student, I publish prompts for my econometrics students. I make more from StudyPrompt than from tutoring — and it's passive."</div>
+      <div class="testimonial-author">
+        <div class="author-avatar" style="background:#e8f0e4;">👩‍🔬</div>
+        <div>
+          <div class="author-name">Dr. Sarah M.</div>
+          <div class="author-detail">Economics PhD · Top Creator</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial">
+      <div class="testimonial-quote">"The A-Level Maths prompts explained things my teacher never could. The monthly updates mean I always have fresh material for mock exams."</div>
+      <div class="testimonial-author">
+        <div class="author-avatar" style="background:#e8eef4;">🧑‍💻</div>
+        <div>
+          <div class="author-name">Marcus T.</div>
+          <div class="author-detail">Year 13 · A* in Maths</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="section-label">Ready to start?</div>
+  <h2 class="section-title" style="margin-bottom:20px;">Your degree.<br><em>Your prompts.</em></h2>
+  <p class="cta-sub">Join thousands of students who've stopped guessing and started prompting with precision. Free to start, no card required.</p>
+  <div class="cta-actions">
+    <a href="#" class="btn-light">Start Free — No Card Needed</a>
+    <a href="#" class="btn-outline-light">Browse Prompt Library</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Study<span>Prompt</span></div>
+  <div class="footer-copy">© 2025 StudyPrompt · Built for students, by students.</div>
+</footer>
+
+<script>
+  // Intersection Observer for fade-up animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  // Smooth scroll for nav links
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function(e) {
+      const href = this.getAttribute('href');
+      if (href === '#') return;
+      e.preventDefault();
+      document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+</script>
+</body>
+</html>
